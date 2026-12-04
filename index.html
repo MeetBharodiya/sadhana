@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sadhana</title>
+<meta name="theme-color" content="#0d0b21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sadhana">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Unbounded:wght@500;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0b21;--panel:#181442;--panel2:#120f33;--ink:#f6f1e7;--mute:#a7a3d6;--line:#2f2a6b;--gold:#f7b93e;--goldink:#1a1237;--hot:#ff6a3d;--rose:#ff5c7a;--jade:#38d9a0;--glow:rgba(110,78,255,.30);
+--disp:"Unbounded","Trebuchet MS",system-ui,sans-serif;--ser:"Newsreader",Georgia,"Times New Roman",serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f0edf9;--panel:#fff;--panel2:#f7f4ff;--ink:#1a1544;--mute:#5f5a94;--line:#d9d3ee;--gold:#d98300;--hot:#e0481f;--rose:#d63658;--jade:#128a5c;--glow:rgba(120,90,255,.14)}}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}html,body{margin:0}body{color:var(--ink);font:18px/1.5 var(--ser);min-height:100vh;background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 65%) no-repeat,var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;padding:16px 16px 104px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font:800 20px var(--disp);letter-spacing:-.03em}
+.chip{font:500 11px var(--disp);border:1.5px solid var(--gold);color:var(--gold);padding:6px 10px;border-radius:99px}
+.disp{font-family:var(--disp)}
+.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card h2{font:500 12px var(--disp);margin:0 0 10px;color:var(--mute)}
+.quote{font:italic 400 25px/1.28 var(--ser);margin:0}
+.act{font:500 20px/1.35 var(--ser);margin:0}
+.hero{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:128px;height:128px;flex:none}
+.ring svg{width:128px;height:128px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 38px/1 var(--disp)}.ring span{font-size:13px;color:var(--mute)}
+.xp{flex:1}.xp p{margin:0 0 6px;font-size:15px;color:var(--mute)}
+.bar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--hot))}
+.warn{border:2px solid var(--rose);color:var(--rose);font-weight:600}
+.task{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+.task u{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;flex:none;text-decoration:none;font:800 15px var(--disp);color:transparent}
+.task.on{border-color:var(--jade)}.task.on u{background:var(--jade);border-color:var(--jade);color:#fff}
+label{display:block;font-size:15px;color:var(--mute);margin:12px 0 4px}
+select,input,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--gold);color:var(--goldink);font:800 13px var(--disp)}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{min-height:24px;margin-top:8px;font-weight:600;color:var(--jade)}.msg.bad{color:var(--rose)}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ib{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal i,.cal button{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:500 13px var(--disp);font-style:normal;border:1.5px solid transparent;background:transparent;padding:0}
+.cal .wd{aspect-ratio:auto;color:var(--mute);font-size:11px;padding-bottom:4px}
+.cal .d{background:color-mix(in srgb,var(--gold) calc(var(--o)*100%),transparent)}
+.cal .d{color:var(--goldink)}
+.cal .x{border-color:color-mix(in srgb,var(--rose) 55%,transparent);color:var(--rose)}
+.cal .t{border-color:var(--ink)}.cal .s{outline:2.5px solid var(--gold);outline-offset:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border-radius:14px;padding:14px}.stat b{display:block;font:800 30px/1.1 var(--disp)}.stat span{font-size:14px;color:var(--mute)}
+svg text{font-family:var(--disp)}
+.mod{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--panel)}
+.mod.on{border-color:var(--gold)}.mod h3{margin:0 0 2px;font:800 15px/1.3 var(--disp)}.mod p{margin:0 0 4px;color:var(--mute);font-size:15px}
+textarea.ex{min-height:200px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;background:none;border:0;padding:10px 0;font:500 10.5px var(--disp);color:var(--mute);border-top:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--gold);border-top-color:var(--gold)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer;transition:transform .12s}button:active{transform:scale(.96)}
+.view{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.tabs{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:color-mix(in srgb,var(--panel) 86%,transparent)}
+@media (prefers-reduced-motion:reduce){.view{animation:none}button{transition:none}}
+</style>
+</head>
+<body>
+<div class="app"><div class="top"><span class="logo">Sadhana</span><span class="chip" id="rk"></span></div><main id="app"></main></div>
+<nav class="tabs" id="tabs"></nav>
+<script>
+const MODS=[
+{id:"nsd",name:"Never Split the Difference",kind:"Book",d:[
+["Mirroring: repeat the last one to three words someone said, then stay quiet.","Mirror in 3 real conversations. Note what the other person did next.","When someone finishes a sentence, I mirror before I answer."],
+["Labeling: name the emotion you hear. “It seems like you’re worried about the deadline.”","Label an emotion 3 times today at work, home, or with your shop team.","When a tone shifts, I name the feeling before I respond."],
+["Calibrated questions: ask How and What questions, not yes/no and not Why.","Turn 3 requests or disagreements into a How or What question.","When I want to push back, I ask “How am I supposed to do that?”"],
+["A slow, calm voice lowers tension and makes people listen.","Hold one important conversation in a slow, calm voice. Pause two seconds before replying.","When I feel rushed or defensive, I slow down first."],
+["Summarize their view until they say “That’s right.”","Restate someone’s position in your own words. Aim for “That’s right.”","Before I give my opinion, I restate theirs."],
+["Make “No” safe. People feel in control when they can refuse.","Ask one no-oriented question, like “Would it be a bad idea to…?”","When I need a decision, I make No an easy answer."],
+["Boss fight: combine mirroring, labeling, and How questions in one real negotiation.","Ask for something real (a deadline, a price, a favor) using all three tools. Write what happened.","When I ask for something, I listen first, then use my tools."]]},
+{id:"fo596",name:"Change Your Emotional Patterns",kind:"Podcast FO596 · Raj Shamani",d:[
+["A feeling sparks a thought, the thought shapes a belief, the belief drives what you do.","Three times today, when a strong feeling hits, write: trigger, feeling, thought, what I did.","When I feel a strong emotion, I pause and write the chain."],
+["Hidden beliefs quietly cap your results.","Finish “I can’t ___ because ___” five times. Pick one and write proof it isn’t fully true.","When I say “I can’t”, I ask what evidence I have."],
+["Assess your whole life, not just your career: health, relationships, career, money.","Rate each from 1 to 10. Take the lowest and do one 15-minute action on it.","Every Sunday, I rate my four areas."],
+["Learning to be alone builds confidence that doesn’t depend on anyone else.","Spend 30 minutes alone with no phone and no content. Write what came up.","When I reach for my phone out of boredom, I wait two minutes."],
+["Resistance points at what matters. Name what you are avoiding.","Write the one task you keep avoiding. Do the smallest 10-minute piece of it now.","When I feel resistance, I start with 10 minutes."]]}];
+const TR=["Communication","Discipline","Confidence","Emotional control","Curiosity","Leadership"],SH=["Speak","Discipline","Confidence","Calm","Curiosity","Lead"];
+const RK=[[0,"Seeker"],[100,"Apprentice"],[300,"Practitioner"],[600,"Adept"],[1000,"Master"]];
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const pd=k=>{const a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return dk(d)};
+let mem=null;
+function load(){try{const r=localStorage.getItem("sadhana.v1");if(r)return JSON.parse(r)}catch(e){}return mem||{}}
+let S=load();const T=dk(new Date());
+function init(){S.logs=S.logs||{};S.ms=S.ms||{};S.mod=S.mod||"nsd";S.ms[S.mod]=S.ms[S.mod]||T;S.first=S.first||T;if(S.harsh===undefined)S.harsh=true}
+function save(){mem=S;try{localStorage.setItem("sadhana.v1",JSON.stringify(S))}catch(e){}}
+init();save();
+const V={tab:"today",cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:T,msg:"",bad:false};
+const done=k=>!!(S.logs[k]&&S.logs[k].done);
+const mod=()=>MODS.find(m=>m.id===S.mod);
+const idx=()=>Math.round((pd(T)-pd(S.ms[S.mod]))/864e5);
+function streak(){let k=done(T)?T:addD(T,-1),c=0;while(done(k)){c++;k=addD(k,-1)}return c}
+function best(){let b=0,c=0,k=S.first;while(k<=T){if(done(k)){c++;b=Math.max(b,c)}else c=0;k=addD(k,1)}return b}
+function xp(){return Object.values(S.logs).reduce((a,x)=>a+(x.t||[]).filter(Boolean).length*10+(x.done?30:0),0)}
+function rank(){const x=xp();let r=0;RK.forEach((q,i)=>{if(x>=q[0])r=i});const n=RK[r+1];return{name:RK[r][1],x:x,next:n?n[0]:null,from:RK[r][0]}}
+function lg(){if(!S.logs[T])S.logs[T]={t:[false,false],score:3,mins:0,trait:TR[0],note:"",mod:S.mod,done:false};return S.logs[T]}
+function grab(){if(!$("#note"))return;const l=lg();l.note=$("#note").value;l.score=+$("#score").value;l.mins=+$("#mins").value||0;l.trait=$("#trait").value}
+
+function vToday(){
+const M=mod(),i=idx(),n=M.d.length,d=M.d[Math.min(i,n-1)],l=S.logs[T]||{t:[false,false]},tk=l.t||[false,false];
+const prog=(tk[0]?1:0)+(tk[1]?1:0)+(l.done?1:0),C=339.3,yk=addD(T,-1);
+let h="";
+if(S.first<T&&!done(yk))h+='<div class="card warn">'+(S.harsh?"You skipped yesterday. Reading about growth is not growth. Do today’s action before you consume anything new.":"Yesterday slipped. Today is a clean page.")+'</div>';
+if(i>=n)h+='<div class="card warn">Module complete. Open the Vault, copy your log, and send it to Claude for the next module.</div>';
+const r=rank(),pct=r.next?Math.round((r.x-r.from)/(r.next-r.from)*100):100;
+h+='<div class="card hero"><div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="64" cy="64" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-prog/3)).toFixed(1)+'"/></svg><div><b>'+streak()+'</b><span>day streak</span></div></div><div class="xp"><p>'+r.x+' XP'+(r.next?' · '+(r.next-r.x)+' to next rank':' · top rank')+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin-top:10px">Today: '+prog+' of 3 steps</p></div></div>';
+h+='<div class="card"><h2>'+E(M.name)+' · Day '+(Math.min(i,n-1)+1)+' of '+n+'</h2><p class="quote">'+E(d[0])+'</p></div>';
+h+='<div class="card"><h2>Today’s practice</h2>';
+["Read the principle out loud","Do this: "+d[1]].forEach((t,j)=>{h+='<button class="task'+(tk[j]?' on':'')+'" data-a="chk" data-v="'+j+'"><u>✓</u><span>'+E(t)+'</span></button>'});
+h+='<p style="margin:10px 0 0;color:var(--mute);font-size:16px"><i>Trigger:</i> '+E(d[2])+'</p></div>';
+if(i>=3){const q=M.d[Math.min(i-3,n-1)];h+='<div class="card"><h2>Recall from 3 days ago</h2><p class="act">'+E(q[0])+'</p><p style="color:var(--mute);margin:8px 0 0;font-size:16px">Where did you use this since? Put the answer in your log.</p></div>'}
+h+='<div class="card"><h2>Evening reckoning</h2><div class="row"><div><label for="score">Score (1–5)</label><select id="score">'+[1,2,3,4,5].map(x=>'<option'+((l.score||3)===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div><div><label for="mins">Input minutes</label><input id="mins" type="number" min="0" inputmode="numeric" value="'+(l.mins||0)+'"></div></div>';
+h+='<label for="trait">Trait you practiced</label><select id="trait">'+TR.map(t=>'<option'+(l.trait===t?' selected':'')+'>'+t+'</option>').join("")+'</select>';
+h+='<label for="note">What exactly happened? Name the situation and the other person’s reaction.</label><textarea id="note">'+E(l.note||"")+'</textarea><button class="btn" data-a="save">Lock in today</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div>';
+return h}
+
+function vCal(){
+const y=V.cy,m=V.cm,f=new Date(y,m,1),off=(f.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+let h='<div class="card"><div class="cal-h"><button class="ib" data-a="prev" aria-label="Previous month">‹</button><b class="disp" style="font-size:15px">'+f.toLocaleString("en",{month:"long",year:"numeric"})+'</b><button class="ib" data-a="next" aria-label="Next month">›</button></div><div class="cal">';
+"MTWTFSS".split("").forEach(x=>h+='<i class="wd">'+x+'</i>');
+for(let i=0;i<off;i++)h+='<i></i>';
+for(let n=1;n<=nd;n++){const k=dk(new Date(y,m,n)),l=S.logs[k];let c="",st="";
+if(l&&l.done){c="d";st=' style="--o:'+(0.3+l.score*0.14).toFixed(2)+'"'}else if(k>=S.first&&k<T)c="x";
+if(k===T)c+=" t";if(k===V.sel)c+=" s";
+h+='<button class="'+c+'"'+st+' data-a="sel" data-v="'+k+'" aria-label="'+k+'">'+n+'</button>'}
+h+='</div></div>';
+const l=S.logs[V.sel];
+h+='<div class="card"><h2>'+V.sel+'</h2>';
+if(l)h+='<p class="act">'+(l.done?'Done · ':'Not done · ')+'score '+l.score+'/5 · '+E(l.trait)+'</p><p style="color:var(--mute)">'+E(l.note||"No note.")+'</p>';
+else h+='<p style="color:var(--mute);margin:0">'+(V.sel<T&&V.sel>=S.first?'Nothing logged. A blank day is a decision.':'Nothing here yet.')+'</p>';
+return h+'</div>'}
+
+function bars(){
+let s='<svg viewBox="0 0 336 134" role="img" aria-label="Scores for the last 14 days">';
+for(let i=0;i<14;i++){const k=addD(T,i-13),l=S.logs[k],x=i*24+3;
+if(l&&l.done)s+='<rect x="'+x+'" y="'+(108-l.score*19)+'" width="18" height="'+(l.score*19)+'" rx="5" fill="var(--gold)"/>';
+else if(k>=S.first&&k<T)s+='<rect x="'+x+'" y="104" width="18" height="4" rx="2" fill="var(--rose)"/>';
+if(i%2===1||i===13)s+='<text x="'+(x+9)+'" y="126" font-size="9" text-anchor="middle" fill="var(--mute)">'+pd(k).getDate()+'</text>'}
+return s+'<line x1="0" x2="336" y1="108.5" y2="108.5" stroke="var(--line)"/></svg>'}
+function radar(){
+const c=100,R=64,pt=(i,f)=>{const a=(-90+60*i)*Math.PI/180;return[(c+R*f*Math.cos(a)).toFixed(1),(c+R*f*Math.sin(a)).toFixed(1)]};
+let s='<svg viewBox="0 0 200 200" role="img" aria-label="Trait radar">';
+[.4,.7,1].forEach(f=>s+='<polygon points="'+TR.map((_,i)=>pt(i,f).join(",")).join(" ")+'" fill="none" stroke="var(--line)"/>');
+const v=TR.map(t=>{const x=Object.values(S.logs).filter(y=>y.done&&y.trait===t);return x.length?x.reduce((a,y)=>a+y.score,0)/x.length/5:0});
+s+='<polygon points="'+v.map((q,i)=>pt(i,Math.max(q,.04)).join(",")).join(" ")+'" fill="var(--gold)" fill-opacity=".3" stroke="var(--gold)" stroke-width="2"/>';
+TR.forEach((t,i)=>{const p=pt(i,1.24);s+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="8" text-anchor="middle" fill="var(--mute)">'+SH[i]+'</text>'});
+return s+'</svg>'}
+function vIns(){
+const A=Object.values(S.logs),dn=A.filter(x=>x.done),mins=A.reduce((a,x)=>a+(x.mins||0),0);
+let w=0;for(let i=0;i<7;i++)if(done(addD(T,-i)))w++;
+const avg=dn.length?(dn.reduce((a,x)=>a+x.score,0)/dn.length).toFixed(1):"–";
+let h='<div class="card stats"><div class="stat"><b>'+streak()+'</b><span>Current streak</span></div><div class="stat"><b>'+best()+'</b><span>Best streak</span></div><div class="stat"><b>'+dn.length+'</b><span>Days completed</span></div><div class="stat"><b>'+avg+'</b><span>Average score</span></div></div>';
+h+='<div class="card"><h2>Last 14 days</h2>'+bars()+'</div>';
+h+='<div class="card"><h2>This week’s consistency</h2><p class="act" style="margin-bottom:8px">'+w+' of 7 days</p><div class="bar"><i style="width:'+Math.round(w/7*100)+'%"></i></div></div>';
+h+='<div class="card"><h2>Your terrain</h2>'+radar()+'</div>';
+h+='<div class="card"><h2>Input vs action</h2><p class="act">'+(dn.length?Math.round(mins/dn.length)+' input minutes per completed day':mins+' input minutes, 0 completed days')+'</p><p style="color:var(--mute);margin:6px 0 0;font-size:16px">If this number climbs while your streak stalls, you are consuming, not changing.</p></div>';
+return h}
+
+function vLib(){
+let h='<p style="color:var(--mute);margin:0 0 12px">One module at a time. Finish the action before you start the next input.</p>';
+MODS.forEach(m=>{const on=m.id===S.mod,st=S.ms[m.id],d=st?Math.min(Math.round((pd(T)-pd(st))/864e5)+1,m.d.length):0;
+h+='<div class="mod'+(on?' on':'')+'"><p>'+E(m.kind)+'</p><h3>'+E(m.name)+'</h3><p>'+m.d.length+' days'+(st?' · day '+d+' of '+m.d.length:'')+'</p>'+(on?'<p style="color:var(--gold);font-weight:600">Active</p>':'<button class="btn alt" data-a="mod" data-v="'+m.id+'">'+(st?'Switch to this':'Begin this')+'</button>')+'</div>'});
+return h+'<p style="color:var(--mute);font-size:15px">Watching or reading something new? Tell Claude and it becomes the next module.</p>'}
+
+function exportText(){
+let t="SADHANA LOG\nModule: "+mod().name+" | Streak: "+streak()+" | XP: "+xp()+"\n\n";
+Object.keys(S.logs).sort().forEach(k=>{const x=S.logs[k];t+=k+" | "+(x.done?"done":"NOT done")+" | score "+x.score+"/5 | "+x.trait+" | input "+x.mins+" min\n  "+(x.note||"(no note)")+"\n"});
+return t}
+let armed=false,DP=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e;if(V.tab==="vault")render()});
+function vInst(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return"";return '<div class="card"><h2>Install as an app</h2>'+(DP?'<button class="btn" data-a="inst">Install Sadhana</button>':'<p style="margin:0">iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Install app.</p>')+'</div>'}
+function vVault(){
+return vInst()+'<div class="card"><h2>Send this to Claude for your review</h2><textarea class="ex" id="ex" readonly aria-label="Log export">'+E(exportText())+'</textarea><button class="btn" data-a="copy">Copy log</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div><div class="card"><h2>Harsh mode</h2><p style="margin:0 0 4px">'+(S.harsh?'On. Misses get called out plainly.':'Off. Misses get gentle nudges.')+'</p><button class="btn alt" data-a="harsh">Turn '+(S.harsh?'off':'on')+'</button></div><div class="card"><h2>Danger zone</h2><button class="btn alt" data-a="reset">'+(armed?'Tap again to erase everything':'Erase all data')+'</button></div>'}
+
+const TABS=[["today","Today"],["cal","Calendar"],["ins","Insights"],["lib","Library"],["vault","Vault"]];
+function render(){
+const v={today:vToday,cal:vCal,ins:vIns,lib:vLib,vault:vVault}[V.tab];
+const ap=$("#app");ap.className=V.fresh?"view":"";V.fresh=false;ap.innerHTML=v();
+$("#tabs").innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" aria-selected="'+(V.tab===t[0])+'">'+t[1]+'</button>').join("");
+$("#rk").textContent=rank().name}
+document.addEventListener("click",async e=>{
+const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a==="tab"){V.tab=v;V.fresh=true;V.msg="";armed=false;window.scrollTo(0,0)}
+else if(a==="chk"){grab();const l=lg();l.t[+v]=!l.t[+v];save();if(navigator.vibrate)navigator.vibrate(12)}
+else if(a==="save"){grab();const l=lg(),ok=l.t[1]&&l.note.trim().length>=15;l.done=ok;save();
+V.bad=!ok;V.msg=ok?"Locked in. That counts.":(!l.t[1]?"Check off the action first. No action, no credit.":"Add evidence: what exactly did you do and what happened?")}
+else if(a==="prev"){V.cm--;if(V.cm<0){V.cm=11;V.cy--}}
+else if(a==="next"){V.cm++;if(V.cm>11){V.cm=0;V.cy++}}
+else if(a==="sel"){V.sel=v}
+else if(a==="mod"){S.mod=v;S.ms[v]=S.ms[v]||T;save();V.tab="today";V.fresh=true}
+else if(a==="harsh"){S.harsh=!S.harsh;save()}
+else if(a==="inst"){if(DP){DP.prompt();DP=null}}
+else if(a==="copy"){const t=$("#ex");try{await navigator.clipboard.writeText(t.value);V.bad=false;V.msg="Copied."}catch(x){t.select();V.bad=false;V.msg="Select and copy the text above."}}
+else if(a==="reset"){if(!armed){armed=true}else{S={};init();save();armed=false;V.msg=""}}
+render()});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+</script>
+</body>
+</html>
