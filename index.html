@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sadhana</title>
-<meta name="theme-color" content="#F6F4EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#07140F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F4EE" id="tc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +17,8 @@
 :root{color-scheme:light;--bg:#F6F4EE;--panel:#FFFFFF;--panel2:#FBFAF6;--ink:#0F2A22;--mute:#5B6F65;--line:#DDD8CA;--gold:#0B6B4F;--goldink:#FFFFFF;--hot:#B8924A;--rose:#B23A48;--jade:#1F8A5F;--glow:rgba(11,107,79,.10);
 --disp:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--ser:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#07140F;--panel:#0F241C;--panel2:#0B1C16;--ink:#EFEBDD;--mute:#8FA89B;--line:#1E3A2E;--gold:#34D399;--goldink:#04150F;--hot:#D8B66E;--rose:#FF7A88;--jade:#3DDC9F;--glow:rgba(52,211,153,.14)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#07140F;--panel:#0F241C;--panel2:#0B1C16;--ink:#EFEBDD;--mute:#8FA89B;--line:#1E3A2E;--gold:#34D399;--goldink:#04150F;--hot:#D8B66E;--rose:#FF7A88;--jade:#3DDC9F;--glow:rgba(52,211,153,.14)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{color-scheme:dark;--bg:#07140F;--panel:#0F241C;--panel2:#0B1C16;--ink:#EFEBDD;--mute:#8FA89B;--line:#1E3A2E;--gold:#34D399;--goldink:#04150F;--hot:#D8B66E;--rose:#FF7A88;--jade:#3DDC9F;--glow:rgba(52,211,153,.14)}}
 
 *{box-sizing:border-box}
 html{background:var(--bg)}html,body{margin:0}body{color:var(--ink);font:17px/1.55 var(--ser);min-height:100vh;background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 65%) no-repeat,var(--bg)}
@@ -129,7 +129,8 @@ function load(){try{const r=localStorage.getItem("sadhana.v1");if(r)return JSON.
 let S=load();const T=dk(new Date());
 function init(){S.logs=S.logs||{};S.ms=S.ms||{};S.mod=S.mod||"nsd";S.ms[S.mod]=S.ms[S.mod]||T;S.first=S.first||T;if(S.harsh===undefined)S.harsh=true}
 function save(){mem=S;try{localStorage.setItem("sadhana.v1",JSON.stringify(S))}catch(e){}}
-init();save();
+function applyTheme(){const th=S.theme||"light",dk=th==="dark"||(th==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=th;const m=document.querySelector("#tc");if(m)m.content=dk?"#07140F":"#F6F4EE"}
+init();save();applyTheme();
 const V={fresh:true,tab:"today",cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:T,msg:"",bad:false};
 const done=k=>!!(S.logs[k]&&S.logs[k].done);
 const mod=()=>MODS.find(m=>m.id===S.mod);
@@ -223,7 +224,7 @@ let armed=false,DP=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e;if(V.tab==="vault")render()});
 function vInst(){if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return"";return '<div class="card"><h2>Install as an app</h2>'+(DP?'<button class="btn" data-a="inst">Install Sadhana</button>':'<p style="margin:0">iPhone: tap Share, then Add to Home Screen. Android: open the browser menu, then Install app.</p>')+'</div>'}
 function vVault(){
-return vInst()+'<div class="card"><h2>Send this to Claude for your review</h2><textarea class="ex" id="ex" readonly aria-label="Log export">'+E(exportText())+'</textarea><button class="btn" data-a="copy">Copy log</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div><div class="card"><h2>Harsh mode</h2><p style="margin:0 0 4px">'+(S.harsh?'On. Misses get called out plainly.':'Off. Misses get gentle nudges.')+'</p><button class="btn alt" data-a="harsh">Turn '+(S.harsh?'off':'on')+'</button></div><div class="card"><h2>Danger zone</h2><button class="btn alt" data-a="reset">'+(armed?'Tap again to erase everything':'Erase all data')+'</button></div>'}
+return vInst()+'<div class="card"><h2>Send this to Claude for your review</h2><textarea class="ex" id="ex" readonly aria-label="Log export">'+E(exportText())+'</textarea><button class="btn" data-a="copy">Copy log</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div><div class="card"><h2>Appearance</h2><div class="chips">'+[["light","Light"],["dark","Dark"],["auto","Auto"]].map(x=>pick("theme",x[1],x[0],(S.theme||"light")===x[0])).join("")+'</div></div><div class="card"><h2>Harsh mode</h2><p style="margin:0 0 4px">'+(S.harsh?'On. Misses get called out plainly.':'Off. Misses get gentle nudges.')+'</p><button class="btn alt" data-a="harsh">Turn '+(S.harsh?'off':'on')+'</button></div><div class="card"><h2>Danger zone</h2><button class="btn alt" data-a="reset">'+(armed?'Tap again to erase everything':'Erase all data')+'</button></div>'}
 
 const IC={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',ins:'<path d="M5 20V11M12 20V4M19 20v-6"/>',lib:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM8 20a3 3 0 01-3-3"/>',vault:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const TABS=[["today","Today"],["cal","Calendar"],["ins","Insights"],["lib","Library"],["vault","Vault"]];
@@ -248,9 +249,10 @@ else if(a==="next"){V.cm++;if(V.cm>11){V.cm=0;V.cy++}}
 else if(a==="sel"){V.sel=v}
 else if(a==="mod"){S.mod=v;S.ms[v]=S.ms[v]||T;save();V.tab="today";V.fresh=true}
 else if(a==="harsh"){S.harsh=!S.harsh;save()}
+else if(a==="theme"){S.theme=v;save();applyTheme()}
 else if(a==="inst"){if(DP){DP.prompt();DP=null}}
 else if(a==="copy"){const t=$("#ex");try{await navigator.clipboard.writeText(t.value);V.bad=false;V.msg="Copied."}catch(x){t.select();V.bad=false;V.msg="Select and copy the text above."}}
-else if(a==="reset"){if(!armed){armed=true}else{S={};init();save();armed=false;V.msg=""}}
+else if(a==="reset"){if(!armed){armed=true}else{S={};init();save();applyTheme();armed=false;V.msg=""}}
 render()});
 function upd(){if($(".upd"))return;const d=document.createElement("div");d.className="upd";d.innerHTML="<span>New version ready</span><button>Refresh</button>";d.querySelector("button").onclick=()=>location.reload();document.body.appendChild(d)}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
