@@ -76,6 +76,16 @@ button{cursor:pointer;transition:transform .12s}button:active{transform:scale(.9
 .view{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}
 .tabs{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:color-mix(in srgb,var(--panel) 86%,transparent)}
 @media (prefers-reduced-motion:reduce){.view{animation:none}button{transition:none}}
+
+.hi h1{font:800 24px/1.2 var(--disp);margin:6px 0 4px;letter-spacing:-.02em}.hi p{margin:0 0 14px;color:var(--mute);font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.pick{padding:12px 15px;min-width:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font:500 12px var(--disp);color:var(--ink)}.pick.on{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.cap{margin:8px 0 0;color:var(--gold);font-weight:600}.lock{border-style:dashed;opacity:.85}
+.rg{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.boom{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}.boom i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(112vh) rotate(560deg)}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font:500 12px var(--disp);z-index:60;white-space:nowrap;animation:up .3s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,12px)}}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px}.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.leg{margin:12px 0 0;font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.boom,.rg{display:none}}
 </style>
 </head>
 <body>
@@ -109,7 +119,7 @@ let S=load();const T=dk(new Date());
 function init(){S.logs=S.logs||{};S.ms=S.ms||{};S.mod=S.mod||"nsd";S.ms[S.mod]=S.ms[S.mod]||T;S.first=S.first||T;if(S.harsh===undefined)S.harsh=true}
 function save(){mem=S;try{localStorage.setItem("sadhana.v1",JSON.stringify(S))}catch(e){}}
 init();save();
-const V={tab:"today",cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:T,msg:"",bad:false};
+const V={fresh:true,tab:"today",cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:T,msg:"",bad:false};
 const done=k=>!!(S.logs[k]&&S.logs[k].done);
 const mod=()=>MODS.find(m=>m.id===S.mod);
 const idx=()=>Math.round((pd(T)-pd(S.ms[S.mod]))/864e5);
@@ -118,24 +128,32 @@ function best(){let b=0,c=0,k=S.first;while(k<=T){if(done(k)){c++;b=Math.max(b,c
 function xp(){return Object.values(S.logs).reduce((a,x)=>a+(x.t||[]).filter(Boolean).length*10+(x.done?30:0),0)}
 function rank(){const x=xp();let r=0;RK.forEach((q,i)=>{if(x>=q[0])r=i});const n=RK[r+1];return{name:RK[r][1],x:x,next:n?n[0]:null,from:RK[r][0]}}
 function lg(){if(!S.logs[T])S.logs[T]={t:[false,false],score:3,mins:0,trait:TR[0],note:"",mod:S.mod,done:false};return S.logs[T]}
-function grab(){if(!$("#note"))return;const l=lg();l.note=$("#note").value;l.score=+$("#score").value;l.mins=+$("#mins").value||0;l.trait=$("#trait").value}
-
+function grab(){const n=$("#note");if(n)lg().note=n.value}
+function boom(){const c=document.createElement("div");c.className="boom";const col=["#f7b93e","#ff6a3d","#38d9a0","#ff5c7a","#ffffff"];for(let i=0;i<34;i++){const s=document.createElement("i");s.style.cssText="left:"+Math.random()*100+"%;background:"+col[i%5]+";animation-delay:"+Math.random()*.4+"s;transform:rotate("+Math.random()*180+"deg)";c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
+function toast(m){const x=document.createElement("div");x.className="toast";x.textContent=m;document.body.appendChild(x);setTimeout(()=>x.remove(),2600)}
+function greet(){const h=new Date().getHours();return(h<5?"Still up":h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night")+", "+S.name}
+function nudge(p){const s=streak(),h=new Date().getHours();if(p===0)return s>0&&h>=18?"Your "+s+"-day streak is on the line tonight.":s>0?"Your "+s+"-day streak is alive. Keep it that way.":"One small step starts the streak.";return["","Good. Now do the real thing.","Action done. Write it down and lock it in.","Locked in. Come back tomorrow."][p]}
+function pick(a,k,v,on){return '<button class="pick'+(on?' on':'')+'" data-a="'+a+'" data-v="'+v+'">'+k+'</button>'}
 function vToday(){
+if(!S.name)return '<div class="card"><h2>Welcome</h2><p class="quote">What should I call you?</p><input id="nm" placeholder="Your name" autocomplete="given-name" style="margin-top:14px"><button class="btn" data-a="name">Begin the practice</button></div>';
 const M=mod(),i=idx(),n=M.d.length,d=M.d[Math.min(i,n-1)],l=S.logs[T]||{t:[false,false]},tk=l.t||[false,false];
-const prog=(tk[0]?1:0)+(tk[1]?1:0)+(l.done?1:0),C=339.3,yk=addD(T,-1);
-let h="";
+const prog=(tk[0]?1:0)+(tk[1]?1:0)+(l.done?1:0),C=339.3,yk=addD(T,-1),off=(C*(1-prog/3)).toFixed(1);
+let h='<div class="hi"><h1>'+E(greet())+'</h1><p>'+nudge(prog)+'</p></div>';
 if(S.first<T&&!done(yk))h+='<div class="card warn">'+(S.harsh?"You skipped yesterday. Reading about growth is not growth. Do today’s action before you consume anything new.":"Yesterday slipped. Today is a clean page.")+'</div>';
 if(i>=n)h+='<div class="card warn">Module complete. Open the Vault, copy your log, and send it to Claude for the next module.</div>';
 const r=rank(),pct=r.next?Math.round((r.x-r.from)/(r.next-r.from)*100):100;
-h+='<div class="card hero"><div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="64" cy="64" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-prog/3)).toFixed(1)+'"/></svg><div><b>'+streak()+'</b><span>day streak</span></div></div><div class="xp"><p>'+r.x+' XP'+(r.next?' · '+(r.next-r.x)+' to next rank':' · top rank')+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin-top:10px">Today: '+prog+' of 3 steps</p></div></div>';
+h+='<div class="card hero"><div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" data-o="'+off+'" cx="64" cy="64" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(V.anim?C:off)+'"/></svg><div><b>'+streak()+'</b><span>day streak</span></div></div><div class="xp"><p>'+r.x+' XP · '+r.name+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin-top:10px">Today: '+prog+' of 3 steps</p></div></div>';
 h+='<div class="card"><h2>'+E(M.name)+' · Day '+(Math.min(i,n-1)+1)+' of '+n+'</h2><p class="quote">'+E(d[0])+'</p></div>';
 h+='<div class="card"><h2>Today’s practice</h2>';
-["Read the principle out loud","Do this: "+d[1]].forEach((t,j)=>{h+='<button class="task'+(tk[j]?' on':'')+'" data-a="chk" data-v="'+j+'"><u>✓</u><span>'+E(t)+'</span></button>'});
+["Read the principle out loud","Do this: "+d[1]].forEach((x,j)=>{h+='<button class="task'+(tk[j]?' on':'')+'" data-a="chk" data-v="'+j+'"><u>✓</u><span>'+E(x)+'</span></button>'});
 h+='<p style="margin:10px 0 0;color:var(--mute);font-size:16px"><i>Trigger:</i> '+E(d[2])+'</p></div>';
-if(i>=3){const q=M.d[Math.min(i-3,n-1)];h+='<div class="card"><h2>Recall from 3 days ago</h2><p class="act">'+E(q[0])+'</p><p style="color:var(--mute);margin:8px 0 0;font-size:16px">Where did you use this since? Put the answer in your log.</p></div>'}
-h+='<div class="card"><h2>Evening reckoning</h2><div class="row"><div><label for="score">Score (1–5)</label><select id="score">'+[1,2,3,4,5].map(x=>'<option'+((l.score||3)===x?' selected':'')+'>'+x+'</option>').join("")+'</select></div><div><label for="mins">Input minutes</label><input id="mins" type="number" min="0" inputmode="numeric" value="'+(l.mins||0)+'"></div></div>';
-h+='<label for="trait">Trait you practiced</label><select id="trait">'+TR.map(t=>'<option'+(l.trait===t?' selected':'')+'>'+t+'</option>').join("")+'</select>';
-h+='<label for="note">What exactly happened? Name the situation and the other person’s reaction.</label><textarea id="note">'+E(l.note||"")+'</textarea><button class="btn" data-a="save">Lock in today</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div>';
+if(i>=3){const q=M.d[Math.min(i-3,n-1)];h+='<div class="card"><h2>Recall from 3 days ago</h2><p class="act">'+E(q[0])+'</p><p style="color:var(--mute);margin:8px 0 0;font-size:16px">Where did you use this since? Put it in your log.</p></div>'}
+if(!tk[1]&&!l.done)return h+'<div class="card lock"><h2>Evening reckoning</h2><p class="act">Unlocks once you finish today’s action. Go and do the thing first.</p></div>';
+const sc=l.score||3,tr=l.trait||TR[0],mn=l.mins||0;
+h+='<div class="card"><h2>Evening reckoning</h2><label>How did it go?</label><div class="chips">'+[1,2,3,4,5].map(x=>pick("score",x,x,sc===x)).join("")+'</div><p class="cap">'+["","Barely tried","Weak","Okay","Strong","Nailed it"][sc]+'</p>';
+h+='<label>Trait you practiced</label><div class="chips">'+TR.map(x=>pick("trait",x,x,tr===x)).join("")+'</div>';
+h+='<label>Podcast or book time today</label><div class="chips">'+[0,15,30,60,90].map(x=>pick("mins",x+" min",x,mn===x)).join("")+'</div>';
+h+='<label for="note">What exactly happened? Who, what you did, how they reacted.</label><textarea id="note" placeholder="Be specific. Vague notes don’t count.">'+E(l.note||"")+'</textarea><button class="btn" data-a="save">'+(l.done?'Update today':'Lock in today')+'</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div>';
 return h}
 
 function vCal(){
@@ -147,7 +165,7 @@ for(let n=1;n<=nd;n++){const k=dk(new Date(y,m,n)),l=S.logs[k];let c="",st="";
 if(l&&l.done){c="d";st=' style="--o:'+(0.3+l.score*0.14).toFixed(2)+'"'}else if(k>=S.first&&k<T)c="x";
 if(k===T)c+=" t";if(k===V.sel)c+=" s";
 h+='<button class="'+c+'"'+st+' data-a="sel" data-v="'+k+'" aria-label="'+k+'">'+n+'</button>'}
-h+='</div></div>';
+h+='</div><p class="leg">Gold = done (brighter means a higher score). Red outline = missed.</p></div>';
 const l=S.logs[V.sel];
 h+='<div class="card"><h2>'+V.sel+'</h2>';
 if(l)h+='<p class="act">'+(l.done?'Done · ':'Not done · ')+'score '+l.score+'/5 · '+E(l.trait)+'</p><p style="color:var(--mute)">'+E(l.note||"No note.")+'</p>';
@@ -196,18 +214,24 @@ function vInst(){if(matchMedia("(display-mode: standalone)").matches||navigator.
 function vVault(){
 return vInst()+'<div class="card"><h2>Send this to Claude for your review</h2><textarea class="ex" id="ex" readonly aria-label="Log export">'+E(exportText())+'</textarea><button class="btn" data-a="copy">Copy log</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div><div class="card"><h2>Harsh mode</h2><p style="margin:0 0 4px">'+(S.harsh?'On. Misses get called out plainly.':'Off. Misses get gentle nudges.')+'</p><button class="btn alt" data-a="harsh">Turn '+(S.harsh?'off':'on')+'</button></div><div class="card"><h2>Danger zone</h2><button class="btn alt" data-a="reset">'+(armed?'Tap again to erase everything':'Erase all data')+'</button></div>'}
 
+const IC={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',ins:'<path d="M5 20V11M12 20V4M19 20v-6"/>',lib:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM8 20a3 3 0 01-3-3"/>',vault:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
 const TABS=[["today","Today"],["cal","Calendar"],["ins","Insights"],["lib","Library"],["vault","Vault"]];
 function render(){
 const v={today:vToday,cal:vCal,ins:vIns,lib:vLib,vault:vVault}[V.tab];
-const ap=$("#app");ap.className=V.fresh?"view":"";V.fresh=false;ap.innerHTML=v();
-$("#tabs").innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" aria-selected="'+(V.tab===t[0])+'">'+t[1]+'</button>').join("");
+const ap=$("#app");V.anim=V.fresh;ap.className=V.fresh?"view":"";V.fresh=false;ap.innerHTML=v();const g=$(".rg");if(g&&V.anim)requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.strokeDashoffset=g.dataset.o));
+$("#tabs").innerHTML=TABS.map(t=>'<button data-a="tab" data-v="'+t[0]+'" aria-selected="'+(V.tab===t[0])+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[t[0]]+'</svg>'+t[1]+'</button>').join("");
 $("#rk").textContent=rank().name}
 document.addEventListener("click",async e=>{
 const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a==="tab"){V.tab=v;V.fresh=true;V.msg="";armed=false;window.scrollTo(0,0)}
 else if(a==="chk"){grab();const l=lg();l.t[+v]=!l.t[+v];save();if(navigator.vibrate)navigator.vibrate(12)}
-else if(a==="save"){grab();const l=lg(),ok=l.t[1]&&l.note.trim().length>=15;l.done=ok;save();
-V.bad=!ok;V.msg=ok?"Locked in. That counts.":(!l.t[1]?"Check off the action first. No action, no credit.":"Add evidence: what exactly did you do and what happened?")}
+else if(a==="save"){grab();const l=lg(),was=l.done,ok=l.t[1]&&l.note.trim().length>=15;l.done=ok;save();V.bad=!ok;
+V.msg=ok?"":(!l.t[1]?"Check off the action first. No action, no credit.":"Add more detail: what exactly did you do and how did they react?");
+if(ok&&!was){boom();toast("+"+(l.t.filter(Boolean).length*10+30)+" XP · "+streak()+"-day streak");if(navigator.vibrate)navigator.vibrate([20,40,20])}else if(ok)toast("Updated")}
+else if(a==="score"){grab();lg().score=+v;save()}
+else if(a==="trait"){grab();lg().trait=v;save()}
+else if(a==="mins"){grab();lg().mins=+v;save()}
+else if(a==="name"){S.name=$("#nm").value.trim()||"friend";save();V.fresh=true}
 else if(a==="prev"){V.cm--;if(V.cm<0){V.cm=11;V.cy--}}
 else if(a==="next"){V.cm++;if(V.cm>11){V.cm=0;V.cy++}}
 else if(a==="sel"){V.sel=v}
