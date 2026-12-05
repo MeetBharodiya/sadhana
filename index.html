@@ -127,19 +127,20 @@ const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return dk(d)};
 let mem=null;
 function load(){try{const r=localStorage.getItem("sadhana.v1");if(r)return JSON.parse(r)}catch(e){}return mem||{}}
 let S=load();const T=dk(new Date());
-function init(){S.logs=S.logs||{};S.ms=S.ms||{};S.mod=S.mod||"nsd";S.ms[S.mod]=S.ms[S.mod]||T;S.first=S.first||T;if(S.harsh===undefined)S.harsh=true}
+function init(){S.logs=S.logs||{};S.ms=S.ms||{};S.mod=S.mod||"nsd";S.ms[S.mod]=S.ms[S.mod]||T;S.first=S.first||T;if(S.harsh===undefined)S.harsh=true;if(!S.act)S.act=MODS.map(m=>m.id);if(!S.pr){S.pr={};Object.values(S.logs).forEach(l=>{if(l.done){const id=l.mod||"nsd";S.pr[id]=(S.pr[id]||0)+1}})}}
 function save(){mem=S;try{localStorage.setItem("sadhana.v1",JSON.stringify(S))}catch(e){}}
 function applyTheme(){const th=S.theme||"light",dk=th==="dark"||(th==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=th;const m=document.querySelector("#tc");if(m)m.content=dk?"#07140F":"#F6F4EE"}
 init();save();applyTheme();
 const V={fresh:true,tab:"today",cy:new Date().getFullYear(),cm:new Date().getMonth(),sel:T,msg:"",bad:false};
 const done=k=>!!(S.logs[k]&&S.logs[k].done);
-const mod=()=>MODS.find(m=>m.id===S.mod);
-const idx=()=>Math.round((pd(T)-pd(S.ms[S.mod]))/864e5);
+const pr=id=>S.pr[id]||0,act=()=>MODS.filter(m=>S.act.includes(m.id));
+function mm(l){return l.m||(l.m={[l.mod||"nsd"]:l.t||[false,false]})}
+
 function streak(){let k=done(T)?T:addD(T,-1),c=0;while(done(k)){c++;k=addD(k,-1)}return c}
 function best(){let b=0,c=0,k=S.first;while(k<=T){if(done(k)){c++;b=Math.max(b,c)}else c=0;k=addD(k,1)}return b}
-function xp(){return Object.values(S.logs).reduce((a,x)=>a+(x.t||[]).filter(Boolean).length*10+(x.done?30:0),0)}
+function xp(){return Object.values(S.logs).reduce((a,x)=>{const q=mm(x);let c=0;Object.values(q).forEach(u=>u.forEach(b=>{if(b)c++}));return a+c*10+(x.done?30:0)},0)}
 function rank(){const x=xp();let r=0;RK.forEach((q,i)=>{if(x>=q[0])r=i});const n=RK[r+1];return{name:RK[r][1],x:x,next:n?n[0]:null,from:RK[r][0]}}
-function lg(){if(!S.logs[T])S.logs[T]={t:[false,false],score:3,mins:0,trait:TR[0],note:"",mod:S.mod,done:false};return S.logs[T]}
+function lg(){if(!S.logs[T])S.logs[T]={m:{},score:3,mins:0,trait:TR[0],note:"",done:false};const l=S.logs[T];mm(l);S.act.forEach(id=>{if(!l.m[id])l.m[id]=[false,false]});return l}
 function grab(){const n=$("#note");if(n)lg().note=n.value}
 function boom(){const c=document.createElement("div");c.className="boom";const col=["#0B6B4F","#B8924A","#D8B66E","#34D399","#F6F4EE"];for(let i=0;i<34;i++){const s=document.createElement("i");s.style.cssText="left:"+Math.random()*100+"%;background:"+col[i%5]+";animation-delay:"+Math.random()*.4+"s;transform:rotate("+Math.random()*180+"deg)";c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}
 function toast(m){const x=document.createElement("div");x.className="toast";x.textContent=m;document.body.appendChild(x);setTimeout(()=>x.remove(),2600)}
@@ -148,24 +149,26 @@ function nudge(p){const s=streak(),h=new Date().getHours();if(p===0)return s>0&&
 function pick(a,k,v,on){return '<button class="pick'+(on?' on':'')+'" data-a="'+a+'" data-v="'+v+'">'+k+'</button>'}
 function vToday(){
 if(!S.name)return '<div class="card"><h2>Welcome</h2><p class="quote">What should I call you?</p><input id="nm" placeholder="Your name" autocomplete="given-name" style="margin-top:14px"><button class="btn" data-a="name">Begin the practice</button></div>';
-const M=mod(),i=idx(),n=M.d.length,d=M.d[Math.min(i,n-1)],l=S.logs[T]||{t:[false,false]},tk=l.t||[false,false];
-const prog=(tk[0]?1:0)+(tk[1]?1:0)+(l.done?1:0),C=339.3,yk=addD(T,-1),off=(C*(1-prog/3)).toFixed(1);
-let h='<div class="hi"><h1>'+E(greet())+'</h1><p>'+nudge(prog)+'</p></div>';
-if(S.first<T&&!done(yk))h+='<div class="card warn">'+(S.harsh?"You skipped yesterday. Reading about growth is not growth. Do today’s action before you consume anything new.":"Yesterday slipped. Today is a clean page.")+'</div>';
-if(i>=n)h+='<div class="card warn">Module complete. Open the Vault, copy your log, and send it to Claude for the next module.</div>';
+const A=act(),k=A.length,l=S.logs[T]||{},m=S.logs[T]?mm(l):{},C=339.3,yk=addD(T,-1);
+let chk=0,acts=0;A.forEach(M=>{const q=m[M.id]||[false,false];chk+=(q[0]?1:0)+(q[1]?1:0);if(q[1])acts++});
+const total=2*k+1,prog=chk+(l.done?1:0),off=(C*(1-prog/total)).toFixed(1),st=l.done?3:acts===k?2:chk>0?1:0;
+let h='<div class="hi"><h1>'+E(greet())+'</h1><p>'+nudge(st)+'</p></div>';
+if(S.first<T&&!done(yk))h+='<div class="card warn">'+(S.harsh?"You skipped yesterday. Reading about growth is not growth. Do today’s actions before you consume anything new.":"Yesterday slipped. Today is a clean page.")+'</div>';
+A.forEach(M=>{if(pr(M.id)>=M.d.length)h+='<div class="card warn">'+E(M.name)+' is complete. Open the Vault, copy your log, and send it to Claude for the next module.</div>'});
 const r=rank(),pct=r.next?Math.round((r.x-r.from)/(r.next-r.from)*100):100;
-h+='<div class="card hero"><div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" data-o="'+off+'" cx="64" cy="64" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(V.anim?C:off)+'"/></svg><div><b>'+streak()+'</b><span>day streak</span></div></div><div class="xp"><p>'+r.x+' XP · '+r.name+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin-top:10px">Today: '+prog+' of 3 steps</p></div></div>';
-h+='<div class="card"><h2>'+E(M.name)+' · Day '+(Math.min(i,n-1)+1)+' of '+n+'</h2><p class="quote">'+E(d[0])+'</p></div>';
-h+='<div class="card"><h2>Today’s practice</h2>';
-["Read the principle out loud","Do this: "+d[1]].forEach((x,j)=>{h+='<button class="task'+(tk[j]?' on':'')+'" data-a="chk" data-v="'+j+'"><u>✓</u><span>'+E(x)+'</span></button>'});
+h+='<div class="card hero"><div class="ring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" data-o="'+off+'" cx="64" cy="64" r="54" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(V.anim?C:off)+'"/></svg><div><b>'+streak()+'</b><span>day streak</span></div></div><div class="xp"><p>'+r.x+' XP · '+r.name+'</p><div class="bar"><i style="width:'+pct+'%"></i></div><p style="margin-top:10px">Today: '+prog+' of '+total+' steps</p></div></div>';
+A.forEach(M=>{const n=M.d.length,p=pr(M.id),d=M.d[Math.min(p,n-1)],q=m[M.id]||[false,false];
+h+='<div class="card"><h2>'+E(M.name)+' · Day '+(Math.min(p,n-1)+1)+' of '+n+'</h2><p class="quote">'+E(d[0])+'</p></div>';
+h+='<div class="card"><h2>Practice · '+E(M.kind.split(" ")[0])+'</h2>';
+["Read the principle out loud","Do this: "+d[1]].forEach((x,j)=>{h+='<button class="task'+(q[j]?' on':'')+'" data-a="chk" data-v="'+M.id+'|'+j+'"><u>✓</u><span>'+E(x)+'</span></button>'});
 h+='<p style="margin:10px 0 0;color:var(--mute);font-size:16px"><i>Trigger:</i> '+E(d[2])+'</p></div>';
-if(i>=3){const q=M.d[Math.min(i-3,n-1)];h+='<div class="card"><h2>Recall from 3 days ago</h2><p class="act">'+E(q[0])+'</p><p style="color:var(--mute);margin:8px 0 0;font-size:16px">Where did you use this since? Put it in your log.</p></div>'}
-if(!tk[1]&&!l.done)return h+'<div class="card lock"><h2>Evening reckoning</h2><p class="act">Unlocks once you finish today’s action. Go and do the thing first.</p></div>';
+if(p>=3){const o=M.d[Math.min(p-3,n-1)];h+='<div class="card"><h2>Recall · '+E(M.kind.split(" ")[0])+'</h2><p class="act">'+E(o[0])+'</p><p style="color:var(--mute);margin:8px 0 0;font-size:16px">Where did you use this since? Put it in your log.</p></div>'}});
+if(acts<k&&!l.done)return h+'<div class="card lock"><h2>Evening reckoning</h2><p class="act">Unlocks once you finish every action above. Go and do the things first.</p></div>';
 const sc=l.score||3,tr=l.trait||TR[0],mn=l.mins||0;
 h+='<div class="card"><h2>Evening reckoning</h2><label>How did it go?</label><div class="chips">'+[1,2,3,4,5].map(x=>pick("score",x,x,sc===x)).join("")+'</div><p class="cap">'+["","Barely tried","Weak","Okay","Strong","Nailed it"][sc]+'</p>';
 h+='<label>Trait you practiced</label><div class="chips">'+TR.map(x=>pick("trait",x,x,tr===x)).join("")+'</div>';
 h+='<label>Podcast or book time today</label><div class="chips">'+[0,15,30,60,90].map(x=>pick("mins",x+" min",x,mn===x)).join("")+'</div>';
-h+='<label for="note">What exactly happened? Who, what you did, how they reacted.</label><textarea id="note" placeholder="Be specific. Vague notes don’t count.">'+E(l.note||"")+'</textarea><button class="btn" data-a="save">'+(l.done?'Update today':'Lock in today')+'</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div>';
+h+='<label for="note">What exactly happened in each practice? Who, what you did, how they reacted.</label><textarea id="note" placeholder="Be specific. Vague notes don’t count.">'+E(l.note||"")+'</textarea><button class="btn" data-a="save">'+(l.done?'Update today':'Lock in today')+'</button><div class="msg'+(V.bad?' bad':'')+'">'+E(V.msg)+'</div></div>';
 return h}
 
 function vCal(){
@@ -211,14 +214,14 @@ h+='<div class="card"><h2>Input vs action</h2><p class="act">'+(dn.length?Math.r
 return h}
 
 function vLib(){
-let h='<p style="color:var(--mute);margin:0 0 12px">One module at a time. Finish the action before you start the next input.</p>';
-MODS.forEach(m=>{const on=m.id===S.mod,st=S.ms[m.id],d=st?Math.min(Math.round((pd(T)-pd(st))/864e5)+1,m.d.length):0;
-h+='<div class="mod'+(on?' on':'')+'"><p>'+E(m.kind)+'</p><h3>'+E(m.name)+'</h3><p>'+m.d.length+' days'+(st?' · day '+d+' of '+m.d.length:'')+'</p>'+(on?'<p style="color:var(--gold);font-weight:600">Active</p>':'<button class="btn alt" data-a="mod" data-v="'+m.id+'">'+(st?'Switch to this':'Begin this')+'</button>')+'</div>'});
+let h='<p style="color:var(--mute);margin:0 0 12px">Everything you add shows on Today. Every action must be done to keep your streak.</p>';
+MODS.forEach(m=>{const on=S.act.includes(m.id),p=pr(m.id),n=m.d.length;
+h+='<div class="mod'+(on?' on':'')+'"><p>'+E(m.kind)+'</p><h3>'+E(m.name)+'</h3><p>'+n+' days · '+(p>=n?'complete':p>0?'next: day '+(p+1):'not started')+'</p>'+(on?'<p style="color:var(--gold);font-weight:700">On Today</p>'+(S.act.length>1?'<button class="btn alt" data-a="mod" data-v="'+m.id+'">Remove from Today</button>':''):'<button class="btn alt" data-a="mod" data-v="'+m.id+'">Add to Today</button>')+'</div>'});
 return h+'<p style="color:var(--mute);font-size:15px">Watching or reading something new? Tell Claude and it becomes the next module.</p>'}
 
 function exportText(){
-let t="SADHANA LOG\nModule: "+mod().name+" | Streak: "+streak()+" | XP: "+xp()+"\n\n";
-Object.keys(S.logs).sort().forEach(k=>{const x=S.logs[k];t+=k+" | "+(x.done?"done":"NOT done")+" | score "+x.score+"/5 | "+x.trait+" | input "+x.mins+" min\n  "+(x.note||"(no note)")+"\n"});
+const A=act();let t="SADHANA LOG\nModules: "+A.map(M=>M.name+" (next day "+(pr(M.id)+1)+")").join("; ")+" | Streak: "+streak()+" | XP: "+xp()+"\n\n";
+Object.keys(S.logs).sort().forEach(k=>{const x=S.logs[k],q=mm(x);t+=k+" | "+(x.done?"done":"NOT done")+" | score "+x.score+"/5 | "+x.trait+" | input "+x.mins+" min | actions: "+Object.keys(q).map(i=>i+(q[i][1]?" yes":" no")).join(", ")+"\n  "+(x.note||"(no note)")+"\n"});
 return t}
 let armed=false,DP=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e;if(V.tab==="vault")render()});
@@ -236,10 +239,12 @@ $("#rk").textContent=rank().name}
 document.addEventListener("click",async e=>{
 const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a==="tab"){V.tab=v;V.fresh=true;V.msg="";armed=false;window.scrollTo(0,0)}
-else if(a==="chk"){grab();const l=lg();l.t[+v]=!l.t[+v];save();if(navigator.vibrate)navigator.vibrate(12)}
-else if(a==="save"){grab();const l=lg(),was=l.done,ok=l.t[1]&&l.note.trim().length>=15;l.done=ok;save();V.bad=!ok;
-V.msg=ok?"":(!l.t[1]?"Check off the action first. No action, no credit.":"Add more detail: what exactly did you do and how did they react?");
-if(ok&&!was){boom();toast("+"+(l.t.filter(Boolean).length*10+30)+" XP · "+streak()+"-day streak");if(navigator.vibrate)navigator.vibrate([20,40,20])}else if(ok)toast("Updated")}
+else if(a==="chk"){grab();const l=lg(),q=v.split("|");l.m[q[0]][+q[1]]=!l.m[q[0]][+q[1]];save();if(navigator.vibrate)navigator.vibrate(12)}
+else if(a==="save"){grab();const l=lg(),A=act(),was=l.done,all=A.every(M=>l.m[M.id][1]),ok=all&&l.note.trim().length>=15*A.length;
+if(ok&&!was){l.inc=A.map(M=>M.id);l.inc.forEach(id=>{S.pr[id]=pr(id)+1})}else if(!ok&&was){(l.inc||[]).forEach(id=>{S.pr[id]=Math.max(0,pr(id)-1)});l.inc=[]}
+l.done=ok;save();V.bad=!ok;
+V.msg=ok?"":(!all?"Finish every action first. No action, no credit.":"Add more detail: what you did in each practice and how they reacted.");
+if(ok&&!was){boom();let c=0;A.forEach(M=>l.m[M.id].forEach(b=>{if(b)c++}));toast("+"+(c*10+30)+" XP · "+streak()+"-day streak");if(navigator.vibrate)navigator.vibrate([20,40,20])}else if(ok)toast("Updated")}
 else if(a==="score"){grab();lg().score=+v;save()}
 else if(a==="trait"){grab();lg().trait=v;save()}
 else if(a==="mins"){grab();lg().mins=+v;save()}
@@ -247,7 +252,7 @@ else if(a==="name"){S.name=$("#nm").value.trim()||"friend";save();V.fresh=true}
 else if(a==="prev"){V.cm--;if(V.cm<0){V.cm=11;V.cy--}}
 else if(a==="next"){V.cm++;if(V.cm>11){V.cm=0;V.cy++}}
 else if(a==="sel"){V.sel=v}
-else if(a==="mod"){S.mod=v;S.ms[v]=S.ms[v]||T;save();V.tab="today";V.fresh=true}
+else if(a==="mod"){const i=S.act.indexOf(v);if(i>=0){if(S.act.length>1)S.act.splice(i,1)}else S.act.push(v);save()}
 else if(a==="harsh"){S.harsh=!S.harsh;save()}
 else if(a==="theme"){S.theme=v;save();applyTheme()}
 else if(a==="inst"){if(DP){DP.prompt();DP=null}}
